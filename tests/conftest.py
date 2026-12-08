@@ -7,9 +7,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient, Cookies
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.config import settings
 from app.core.database.url import DATABASE_URL
 from app.dto.auth import LoginUserDto, RegisterUserDto
+from app.settings import settings
 
 AsyncSessionMaker = async_sessionmaker[AsyncSession]
 
@@ -52,7 +52,7 @@ def fast_api(async_session: AsyncSession) -> Generator[FastAPI, None]:
 @pytest_asyncio.fixture
 async def client(fast_api: FastAPI) -> AsyncGenerator[None, AsyncClient]:
     """Base client for the use of testing routes"""
-    base_url = f"http://{settings.HOST}:{settings.APP_PORT}/api/v1"
+    base_url = f"http://{settings.app.host}:{settings.app.port}/api/v1"
     async with AsyncClient(transport=ASGITransport(app=fast_api), base_url=base_url) as client:
         yield client
 

@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import uuid4
 
-from sqlalchemy import VARCHAR, Boolean, DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,7 +23,6 @@ class User(Base):
 
     # Relations
     sessions: Mapped[List["Session"]] = relationship(back_populates="user", cascade="all, delete")
-    tasks: Mapped[List["Todo"]] = relationship(back_populates="owner", cascade="all, delete")
 
     @property
     def user_role(self) -> UserRole:
@@ -50,29 +49,3 @@ class Session(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     user: Mapped["User"] = relationship(back_populates="sessions")
-
-
-class Todo(Base):
-    __tablename__ = "todos"
-    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
-
-    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
-    title: Mapped[str] = mapped_column(VARCHAR(255), nullable=False)
-    # Relationships
-    subtasks: Mapped[list["Subtask"]] = relationship(back_populates="task", cascade="all, delete")
-
-    user_id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="cascade"), nullable=False
-    )
-    owner: Mapped[User] = relationship(back_populates="tasks")
-
-
-class Subtask(Base):
-    __tablename__ = "subtasks"
-
-    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
-    priority: Mapped[int] = mapped_column(nullable=True)
-    title: Mapped[str] = mapped_column(nullable=True)
-    # Relationships
-    todo_id: Mapped[UUID] = mapped_column(ForeignKey("todos.id", ondelete="CASCADE"))
-    task: Mapped[Todo] = relationship(back_populates="subtasks")

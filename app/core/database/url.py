@@ -1,12 +1,12 @@
 from sqlalchemy import URL
 
-from app.core.config import settings
+from app.settings import settings
 
 DATABASE_URL = URL.create(
     drivername="postgresql+asyncpg",
-    username=settings.PG_USER,
-    password=settings.PG_PW,
-    host=settings.PG_SERVER,
-    database=settings.PG_DB,
-    port=settings.PG_PORT,
+    username=settings.postgres.user,
+    password=settings.postgres.pw,
+    host=settings.postgres.server,
+    database=settings.postgres.db,
+    port=settings.postgres.port,
 )

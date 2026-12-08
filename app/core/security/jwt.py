@@ -7,9 +7,9 @@ import jwt
 from pwdlib import PasswordHash
 from pydantic import BaseModel, Field
 
-from app.core.config import settings
 from app.core.security.schema import JwtPayload, TokenType
 from app.core.security.signer import CookieSigner
+from app.settings import settings
 
 password_hash = PasswordHash.recommended()
 
@@ -55,7 +55,7 @@ class JwtManager:
             expires=cls.get_expiry(TokenType.AccessToken),
             httponly=True,
             samesite="lax",
-            secure=settings.ENV == "prod",
+            secure=settings.app.env == "prod",
         ).model_dump()
 
     @classmethod
@@ -66,16 +66,16 @@ class JwtManager:
             expires=cls.get_expiry(TokenType.RefreshToken),
             httponly=True,
             samesite="lax",
-            secure=settings.ENV == "prod",
+            secure=settings.app.env == "prod",
         ).model_dump()
 
     @classmethod
     def validate_rt_cookie(cls, value: str) -> str:
-        return cls.signer.loads(value, settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60)
+        return cls.signer.loads(value, settings.jwt.refresh_token_expire_minutes * 60)
 
     @classmethod
     def validate_at_cookie(cls, value: str) -> str:
-        return cls.signer.loads(value, settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
+        return cls.signer.loads(value, settings.jwt.access_token_expire_minutes * 60)
 
     @classmethod
     def get_expiry(cls, token_type: TokenType, expire_delta: Union[timedelta | None] = None) -> datetime:
@@ -85,9 +85,9 @@ class JwtManager:
         duration_by_type = None
 
         if token_type == TokenType.AccessToken:
-            duration_by_type = float(settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+            duration_by_type = float(settings.jwt.access_token_expire_minutes)
         elif token_type == TokenType.RefreshToken:
-            duration_by_type = float(settings.REFRESH_TOKEN_EXPIRE_MINUTES)
+            duration_by_type = float(settings.jwt.refresh_token_expire_minutes)
         else:
             raise ValueError(f"Unknown type of {token_type}")
 
@@ -105,14 +105,14 @@ class JwtManager:
             exp = cls.get_expiry(token_type=token_type)
             payload = JwtPayload(sub=subject, exp=exp, type=token_type, iat=datetime.now())
 
-            return jwt.encode(payload.model_dump(by_alias=False), settings.JWT_SECRET, algorithm=settings.ALGORITHM)
+            return jwt.encode(payload.model_dump(by_alias=False), settings.jwt.secret, algorithm=settings.jwt.algorithm)
         except Exception as e:
             raise e
 
     @classmethod
     def verify_token(cls, token: str) -> JwtPayload:
         try:
-            result = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.ALGORITHM])
+            result = jwt.decode(token, settings.jwt.secret, algorithms=[settings.jwt.algorithm])
 
             return JwtPayload.model_validate(result, from_attributes=True)
         except Exception as e:

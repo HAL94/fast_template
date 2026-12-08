@@ -2,11 +2,12 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.core.config import settings
 from app.redis_client.client import RedisClient, RedisClientConfig
+from app.settings import settings
 
 redis_client: RedisClient | None = None
-redis_config: RedisClientConfig = RedisClientConfig(host=settings.REDIS_SERVER)
+redis_config: RedisClientConfig = RedisClientConfig(host=settings.redis.server)
+
 
 def get_redis_client() -> RedisClient:
     global redis_client  # noqa: PLW0603, W291

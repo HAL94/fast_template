@@ -5,7 +5,6 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import APIKeyCookie, OAuth2PasswordBearer
 
-from app.core.config import settings
 from app.core.exceptions import NotFoundException
 from app.core.security.jwt import JwtManager, hash_token
 from app.core.security.schema import JwtPayload, TokenType
@@ -14,6 +13,7 @@ from app.domain.auth import UserBase, UserWithoutPassword
 from app.domain.session import SessionBase
 from app.repositories.session_repository import SessionRepository
 from app.repositories.user_repository import UserRepository
+from app.settings import settings
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -33,7 +33,7 @@ async def get_current_user(token_encoding: AtCookie, session: DbSession) -> User
     )
     try:
         token = JwtManager.validate_at_cookie(token_encoding)
-        payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.ALGORITHM])
+        payload = jwt.decode(token, settings.jwt.secret, algorithms=[settings.jwt.algorithm])
         validated_payload = JwtPayload.model_validate(payload)
 
         if not validated_payload:

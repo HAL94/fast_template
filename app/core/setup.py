@@ -8,11 +8,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api import api_router
-from app.core.config import Settings, get_settings
 from app.core.database import session_manager
 from app.core.exceptions import AppException
 from app.dependencies.redis import get_redis_client
 from app.models import *  # noqa: F403
+from app.settings import Settings, get_settings
 
 logger = logging.getLogger("uvicorn.error")
 logger.setLevel(logging.ERROR)
@@ -53,7 +53,7 @@ class FastApp(FastAPI):
             elif isinstance(exc, HTTPException):
                 content = AppException(status_code=exc.status_code, message=exc.detail).dict()
             else:
-                message = str(exc) if self.settings.ENV == "dev" else "Internal Server Error"
+                message = str(exc) if self.settings.app.env == "dev" else "Internal Server Error"
                 content = AppException(status_code=500, message=message).dict()
 
             status_code = getattr(exc, "status_code", 500)

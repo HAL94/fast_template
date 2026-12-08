@@ -1,9 +1,9 @@
-from app.core.config import settings
+from app.settings import settings
 
 if __name__ == "__main__":
     import uvicorn
 
     reload = False
-    if settings.ENV == "dev":
+    if settings.app.env == "dev":
         reload = True
-    uvicorn.run(app="app.core.setup:app", host="0.0.0.0", port=settings.APP_PORT, reload=reload)
+    uvicorn.run(app="app.core.setup:app", host="0.0.0.0", port=settings.app.port, reload=reload)
